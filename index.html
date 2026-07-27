@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0e1b18" />
+  <meta name="description" content="A private mobile health dashboard for tracking food, calories, macros, weight, and daily reminders." />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <title>My Health</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow" id="todayLabel">Today</p>
+        <h1>My Health</h1>
+      </div>
+      <button class="icon-button" id="installBtn" hidden aria-label="Install app" title="Install app">↓</button>
+    </header>
+
+    <main>
+      <section class="hero-card">
+        <div>
+          <p class="muted">Daily target</p>
+          <h2><span id="remainingCalories">1,400</span> kcal left</h2>
+          <p class="muted"><span id="eatenCalories">0</span> eaten · <span id="targetCalories">1,400</span> target</p>
+        </div>
+        <div class="calorie-ring" id="calorieRing" aria-label="Calorie progress">
+          <div>
+            <strong id="caloriePercent">0%</strong>
+            <span>used</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="metrics-grid">
+        <article class="metric-card">
+          <span class="metric-icon">⚖</span>
+          <p>Weight</p>
+          <strong><span id="currentWeight">74.0</span> kg</strong>
+          <small id="weightChange">No change yet</small>
+        </article>
+        <article class="metric-card">
+          <span class="metric-icon">◎</span>
+          <p>BMI</p>
+          <strong id="bmiValue">24.2</strong>
+          <small id="bmiLabel">Healthy range</small>
+        </article>
+        <article class="metric-card">
+          <span class="metric-icon">⌖</span>
+          <p>Goal</p>
+          <strong><span id="goalWeight">70.0</span> kg</strong>
+          <small id="goalProgress">4.0 kg to go</small>
+        </article>
+      </section>
+
+      <section class="section-card">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Nutrition</p>
+            <h3>Today’s macros</h3>
+          </div>
+        </div>
+        <div class="macro-list">
+          <div class="macro-row">
+            <div><span>Protein</span><strong><span id="proteinTotal">0</span> g</strong></div>
+            <progress id="proteinProgress" max="120" value="0"></progress>
+            <small>Target 120 g</small>
+          </div>
+          <div class="macro-row">
+            <div><span>Carbs</span><strong><span id="carbsTotal">0</span> g</strong></div>
+            <progress id="carbsProgress" max="140" value="0"></progress>
+            <small>Target 140 g</small>
+          </div>
+          <div class="macro-row">
+            <div><span>Fat</span><strong><span id="fatTotal">0</span> g</strong></div>
+            <progress id="fatProgress" max="47" value="0"></progress>
+            <small>Target 47 g</small>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-card">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Meals</p>
+            <h3>Food log</h3>
+          </div>
+          <button class="text-button" id="addFoodBtn">+ Add food</button>
+        </div>
+        <div id="foodList" class="item-list"></div>
+        <p class="empty-state" id="foodEmpty">No food logged today. Add your first meal.</p>
+      </section>
+
+      <section class="section-card">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Progress</p>
+            <h3>Weight trend</h3>
+          </div>
+          <button class="text-button" id="addWeightBtn">+ Add weight</button>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="weightChart" width="700" height="260" aria-label="Weight trend chart"></canvas>
+        </div>
+      </section>
+
+      <section class="section-card">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Routine</p>
+            <h3>Daily reminder</h3>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="reminderEnabled" />
+            <span></span>
+          </label>
+        </div>
+        <label class="field">
+          <span>Reminder time</span>
+          <input type="time" id="reminderTime" value="20:00" />
+        </label>
+        <p class="helper">The app can notify you while it is open or installed and active. Phone settings may limit background web notifications.</p>
+      </section>
+
+      <section class="section-card">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Personal targets</p>
+            <h3>Settings</h3>
+          </div>
+        </div>
+        <div class="settings-grid">
+          <label class="field">
+            <span>Height (cm)</span>
+            <input id="heightInput" type="number" min="100" max="250" step="1" value="175" />
+          </label>
+          <label class="field">
+            <span>Calorie target</span>
+            <input id="calorieTargetInput" type="number" min="800" max="5000" step="50" value="1400" />
+          </label>
+          <label class="field">
+            <span>Goal weight (kg)</span>
+            <input id="goalWeightInput" type="number" min="30" max="300" step="0.1" value="70" />
+          </label>
+        </div>
+        <div class="button-row">
+          <button class="secondary-button" id="exportBtn">Export data</button>
+          <button class="danger-button" id="resetBtn">Reset data</button>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button data-scroll="top" class="active"><span>⌂</span>Home</button>
+      <button data-scroll="food"><span>＋</span>Food</button>
+      <button data-scroll="weight"><span>↗</span>Weight</button>
+      <button data-scroll="settings"><span>⚙</span>Settings</button>
+    </nav>
+  </div>
+
+  <dialog id="foodDialog">
+    <form method="dialog" id="foodForm" class="dialog-form">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">New entry</p>
+          <h3>Add food</h3>
+        </div>
+        <button type="button" class="icon-button" data-close="foodDialog">×</button>
+      </div>
+      <label class="field">
+        <span>Meal</span>
+        <select id="mealInput">
+          <option>Breakfast</option>
+          <option>Lunch</option>
+          <option>Dinner</option>
+          <option>Snack</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Food name</span>
+        <input id="foodNameInput" required maxlength="60" placeholder="Chicken bowl" />
+      </label>
+      <label class="field">
+        <span>Calories</span>
+        <input id="foodCaloriesInput" required type="number" min="0" max="5000" step="1" placeholder="450" />
+      </label>
+      <div class="three-cols">
+        <label class="field"><span>Protein (g)</span><input id="foodProteinInput" type="number" min="0" max="500" step="0.1" value="0" /></label>
+        <label class="field"><span>Carbs (g)</span><input id="foodCarbsInput" type="number" min="0" max="1000" step="0.1" value="0" /></label>
+        <label class="field"><span>Fat (g)</span><input id="foodFatInput" type="number" min="0" max="500" step="0.1" value="0" /></label>
+      </div>
+      <button class="primary-button" type="submit">Save food</button>
+    </form>
+  </dialog>
+
+  <dialog id="weightDialog">
+    <form method="dialog" id="weightForm" class="dialog-form">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">New entry</p>
+          <h3>Add weight</h3>
+        </div>
+        <button type="button" class="icon-button" data-close="weightDialog">×</button>
+      </div>
+      <label class="field">
+        <span>Date</span>
+        <input id="weightDateInput" required type="date" />
+      </label>
+      <label class="field">
+        <span>Weight (kg)</span>
+        <input id="weightValueInput" required type="number" min="30" max="300" step="0.1" value="74" />
+      </label>
+      <button class="primary-button" type="submit">Save weight</button>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
